@@ -53,6 +53,7 @@ const TITLE_GAP = 4;
 const LABEL_LINE_HEIGHT = 14;
 const CONTROL_HEIGHT = 28;
 const CONTROL_GAP = 8;
+const ICON_ONLY_SIZE = NODE_PAD_TOP + ICON_DIAMETER + NODE_PAD_BOTTOM;
 
 // ---------- geometry ----------
 
@@ -62,6 +63,7 @@ const CONTROL_GAP = 8;
  * take the max of declared and required so content never overflows.
  */
 function requiredNodeHeight(node: NodeConfig): number {
+  if (node.icon_only) return ICON_ONLY_SIZE;
   const labelCount = node.labels?.length ?? 0;
   const hasControl = node.control != null;
   return (
@@ -78,10 +80,16 @@ function requiredNodeHeight(node: NodeConfig): number {
 export function nodeBox(node: NodeConfig): { x: number; y: number; w: number; h: number } {
   const declaredH = node.height;
   const required = requiredNodeHeight(node);
+  const defaultW = node.icon_only ? ICON_ONLY_SIZE : NODE_DEFAULT_W;
   return {
     x: node.x,
     y: node.y,
-    w: node.width ?? NODE_DEFAULT_W,
+    w:
+      node.width != null
+        ? node.icon_only
+          ? Math.max(node.width, ICON_ONLY_SIZE)
+          : node.width
+        : defaultW,
     h: declaredH != null ? Math.max(declaredH, required) : required,
   };
 }
@@ -345,20 +353,23 @@ function renderNode(
 
   const title = node.label ?? id;
   const cx = b.x + b.w / 2;
+  const iconOnly = node.icon_only === true;
 
   // Lay out vertically from the top of the tile.
-  const iconCy = b.y + NODE_PAD_TOP + ICON_DIAMETER / 2;
+  const iconCy = iconOnly ? b.y + b.h / 2 : b.y + NODE_PAD_TOP + ICON_DIAMETER / 2;
   const titleY = b.y + NODE_PAD_TOP + ICON_DIAMETER + ICON_GAP + TITLE_HEIGHT / 2;
   const firstValueY = titleY + TITLE_HEIGHT / 2 + TITLE_GAP + LABEL_LINE_HEIGHT / 2;
   const controlCy = b.y + b.h - NODE_PAD_BOTTOM - CONTROL_HEIGHT / 2;
 
   return svg`
-    <g class="node node--${kind}" data-node-id=${id}>
+    <g class="node node--${kind} ${iconOnly ? 'node--icon-only' : ''}"
+       data-node-id=${id}>
       <rect class="node__tile"
             x=${b.x} y=${b.y} width=${b.w} height=${b.h}
             rx="14" ry="14"
             @click=${onTileClick}
             role="button"
+            aria-label=${iconOnly ? title : nothing}
             tabindex="0"
             style=${tint ? `fill: color-mix(in srgb, ${tint} 15%, var(--card-background-color));` : ''} />
       <circle class="node__icon-bg"
@@ -377,21 +388,25 @@ function renderNode(
             </div>
           </foreignObject>`
         : nothing}
-      <text class="node__label"
-            x=${cx}
-            y=${titleY}
-            text-anchor="middle"
-            dominant-baseline="central">${title}</text>
-      ${labelLines.map(
-        (line, i) => svg`
-          <text class="node__value"
+      ${iconOnly
+        ? nothing
+        : svg`
+          <text class="node__label"
                 x=${cx}
-                y=${firstValueY + i * LABEL_LINE_HEIGHT}
+                y=${titleY}
                 text-anchor="middle"
-                dominant-baseline="central">${line}</text>
-        `,
-      )}
-      ${control ? renderNodeControl(control, cx, controlCy, hass, handlers) : nothing}
+                dominant-baseline="central">${title}</text>
+          ${labelLines.map(
+            (line, i) => svg`
+              <text class="node__value"
+                    x=${cx}
+                    y=${firstValueY + i * LABEL_LINE_HEIGHT}
+                    text-anchor="middle"
+                    dominant-baseline="central">${line}</text>
+            `,
+          )}
+          ${control ? renderNodeControl(control, cx, controlCy, hass, handlers) : nothing}
+        `}
     </g>
   `;
 }

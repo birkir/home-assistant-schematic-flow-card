@@ -1,3 +1,4 @@
+import { render } from 'lit';
 import { describe, it, expect } from 'vitest';
 
 import {
@@ -7,8 +8,9 @@ import {
   pipePolyline,
   pointAlongPolyline,
   polylineToPath,
+  renderNodes,
 } from '../src/renderer.js';
-import type { NodeConfig, PipeConfig } from '../src/types.js';
+import type { NodeConfig, PipeConfig, SchematicFlowCardConfig } from '../src/types.js';
 
 const nodeA: NodeConfig = { x: 0, y: 0, width: 100, height: 100, label: 'A' };
 const nodeB: NodeConfig = { x: 400, y: 0, width: 100, height: 100, label: 'B' };
@@ -20,6 +22,57 @@ describe('nodeBox', () => {
     expect(b.y).toBe(20);
     expect(b.w).toBeGreaterThan(0);
     expect(b.h).toBeGreaterThan(0);
+  });
+
+  it('uses a compact square for an icon-only node', () => {
+    expect(nodeBox({ x: 10, y: 20, icon: 'mdi:source-branch', icon_only: true })).toEqual({
+      x: 10,
+      y: 20,
+      w: 64,
+      h: 64,
+    });
+  });
+
+  it('does not allow an explicit icon-only size to clip its icon', () => {
+    expect(
+      nodeBox({ x: 0, y: 0, width: 40, height: 40, icon_only: true }),
+    ).toEqual({ x: 0, y: 0, w: 64, h: 64 });
+  });
+});
+
+describe('icon-only node rendering', () => {
+  it('keeps an accessible name while omitting visible text and controls', () => {
+    const config: SchematicFlowCardConfig = {
+      type: 'custom:schematic-flow-card',
+      canvas: { width: 200, height: 100 },
+      nodes: {
+        split: {
+          x: 20,
+          y: 20,
+          label: 'Supply split',
+          icon: 'mdi:source-branch',
+          icon_only: true,
+          labels: ['sensor.hidden'],
+          control: 'switch.hidden',
+        },
+      },
+      pipes: [],
+    };
+    const host = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    const [template] = renderNodes(config, null, {
+      onMoreInfo: () => undefined,
+      onToggle: () => undefined,
+    });
+    render(template, host as unknown as HTMLElement);
+
+    const node = host.querySelector('[data-node-id="split"]');
+    expect(node?.classList.contains('node--icon-only')).toBe(true);
+    expect(node?.querySelector('.node__tile')?.getAttribute('aria-label')).toBe(
+      'Supply split',
+    );
+    expect(node?.querySelector('.node__label')).toBeNull();
+    expect(node?.querySelector('.node__value')).toBeNull();
+    expect(node?.querySelector('.control')).toBeNull();
   });
 });
 

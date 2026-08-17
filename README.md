@@ -159,6 +159,24 @@ pipes:
         unit: L/min
 ```
 
+### Icon-only nodes
+
+Set `icon_only: true` for a compact topology or junction node. It hides the
+visible title, value lines, and inline control while preserving the configured
+label as its accessible name. With no explicit dimensions, the node renders as
+a `64 × 64` square; smaller declared dimensions are clamped to that minimum.
+Color bindings, click targets, and pipe anchors continue to work normally.
+
+```yaml
+nodes:
+  supply_manifold:
+    x: 500
+    y: 220
+    label: Supply manifold
+    icon: mdi:source-branch
+    icon_only: true
+```
+
 ### Entity display shorthand
 
 Everywhere an entity is rendered — node labels, pipe labels, header chips,
