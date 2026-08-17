@@ -26,7 +26,6 @@ import {
 import type {
   Anchor,
   AnnotationConfig,
-  CanvasConfig,
   EntityDisplayInput,
   HeaderChipConfig,
   HomeAssistant,
@@ -87,21 +86,14 @@ export function nodeBox(node: NodeConfig): { x: number; y: number; w: number; h:
   };
 }
 
-/**
- * Position a node icon in the HTML overlay that sits directly above the SVG.
- * Percentages keep the icon centered on the SVG node while avoiding WebKit's
- * inconsistent scaling of custom elements inside <foreignObject>.
- */
-export function nodeIconPosition(
-  node: NodeConfig,
-  canvas: CanvasConfig,
+/** Return a rendered target's center in its containing element's CSS pixels. */
+export function renderedCenterInContainer(
+  target: Pick<DOMRectReadOnly, 'left' | 'top' | 'width' | 'height'>,
+  container: Pick<DOMRectReadOnly, 'left' | 'top'>,
 ): { left: number; top: number } {
-  const b = nodeBox(node);
-  const cx = b.x + b.w / 2;
-  const iconCy = b.y + NODE_PAD_TOP + ICON_DIAMETER / 2;
   return {
-    left: (cx / canvas.width) * 100,
-    top: (iconCy / canvas.height) * 100,
+    left: target.left + target.width / 2 - container.left,
+    top: target.top + target.height / 2 - container.top,
   };
 }
 
@@ -381,6 +373,7 @@ function renderNode(
             tabindex="0"
             style=${tint ? `fill: color-mix(in srgb, ${tint} 15%, var(--card-background-color));` : ''} />
       <circle class="node__icon-bg"
+              data-node-icon-target=${id}
               cx=${cx} cy=${iconCy} r=${ICON_DIAMETER / 2}
               style=${tint ? `fill: ${tint};` : ''} />
       <text class="node__label"
@@ -407,14 +400,12 @@ export function renderNodeIcons(config: SchematicFlowCardConfig): TemplateResult
   return Object.entries(config.nodes).flatMap(([id, node]) => {
     if (!node.icon) return [];
     const kind = node.kind ?? 'process';
-    const position = nodeIconPosition(node, config.canvas);
     return [html`
       <ha-icon
         class="node__icon-overlay node--${kind}"
         data-node-icon-id=${id}
         icon=${node.icon}
         aria-hidden="true"
-        style="left: ${position.left}%; top: ${position.top}%;"
       ></ha-icon>
     `];
   });

@@ -1,4 +1,11 @@
-import { LitElement, html, svg, nothing, type TemplateResult } from 'lit';
+import {
+  LitElement,
+  html,
+  svg,
+  nothing,
+  type PropertyValues,
+  type TemplateResult,
+} from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 
 import './editor.js';
@@ -10,6 +17,7 @@ import {
   renderNodeIcons,
   renderNodes,
   renderPipes,
+  renderedCenterInContainer,
   type Handlers,
 } from './renderer.js';
 
@@ -48,6 +56,10 @@ export class SchematicFlowCard extends LitElement {
   @property({ attribute: false }) hass?: HomeAssistant;
 
   @state() private _config?: SchematicFlowCardConfig;
+
+  private _iconResizeObserver?: ResizeObserver;
+  private _observedDiagramWrap?: HTMLElement;
+  private _iconPositionFrame?: number;
 
   setConfig(config: SchematicFlowCardConfig): void {
     if (!config) throw new Error('Invalid configuration');
@@ -136,6 +148,81 @@ export class SchematicFlowCard extends LitElement {
       },
       pipes: [{ id: 'main', from: 'source', to: 'sink' }],
     };
+  }
+
+  override connectedCallback(): void {
+    super.connectedCallback();
+    void this.updateComplete.then(() => {
+      if (!this.isConnected) return;
+      this._observeDiagramWrap();
+      this._syncNodeIconPositions();
+    });
+  }
+
+  override disconnectedCallback(): void {
+    this._iconResizeObserver?.disconnect();
+    this._iconResizeObserver = undefined;
+    this._observedDiagramWrap = undefined;
+    if (this._iconPositionFrame !== undefined) {
+      cancelAnimationFrame(this._iconPositionFrame);
+      this._iconPositionFrame = undefined;
+    }
+    super.disconnectedCallback();
+  }
+
+  protected override updated(_changedProperties: PropertyValues): void {
+    super.updated(_changedProperties);
+    this._observeDiagramWrap();
+    this._syncNodeIconPositions();
+  }
+
+  /** Anchor each overlay icon to its SVG background circle after layout. */
+  private _syncNodeIconPositions(): void {
+    const wrap = this.renderRoot.querySelector<HTMLElement>('.diagram-wrap');
+    if (!wrap) return;
+    const wrapRect = wrap.getBoundingClientRect();
+    const targets = new Map(
+      Array.from(wrap.querySelectorAll<SVGCircleElement>('[data-node-icon-target]')).map(
+        (target) => [target.dataset.nodeIconTarget, target],
+      ),
+    );
+
+    for (const icon of wrap.querySelectorAll<HTMLElement>('[data-node-icon-id]')) {
+      const id = icon.dataset.nodeIconId;
+      if (!id) continue;
+      const target = targets.get(id);
+      if (!target) {
+        icon.style.visibility = 'hidden';
+        continue;
+      }
+      const position = renderedCenterInContainer(
+        target.getBoundingClientRect(),
+        wrapRect,
+      );
+      icon.style.left = `${position.left}px`;
+      icon.style.top = `${position.top}px`;
+      icon.style.visibility = 'visible';
+    }
+  }
+
+  private _observeDiagramWrap(): void {
+    const wrap = this.renderRoot.querySelector<HTMLElement>('.diagram-wrap');
+    if (wrap === this._observedDiagramWrap) return;
+
+    this._iconResizeObserver?.disconnect();
+    this._observedDiagramWrap = wrap ?? undefined;
+    if (!wrap || typeof ResizeObserver === 'undefined') return;
+
+    this._iconResizeObserver = new ResizeObserver(() => {
+      if (this._iconPositionFrame !== undefined) {
+        cancelAnimationFrame(this._iconPositionFrame);
+      }
+      this._iconPositionFrame = requestAnimationFrame(() => {
+        this._iconPositionFrame = undefined;
+        this._syncNodeIconPositions();
+      });
+    });
+    this._iconResizeObserver.observe(wrap);
   }
 
   private _handlers: Handlers = {

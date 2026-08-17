@@ -4,10 +4,10 @@ import {
   anchorPoint,
   autoAnchor,
   nodeBox,
-  nodeIconPosition,
   pipePolyline,
   pointAlongPolyline,
   polylineToPath,
+  renderedCenterInContainer,
 } from '../src/renderer.js';
 import type { NodeConfig, PipeConfig } from '../src/types.js';
 
@@ -24,18 +24,23 @@ describe('nodeBox', () => {
   });
 });
 
-describe('nodeIconPosition', () => {
-  const canvas = { width: 600, height: 300 };
-
-  it('matches the SVG icon background center in the HTML overlay', () => {
-    const position = nodeIconPosition({ x: 100, y: 50, width: 200 }, canvas);
-    expect(position.left).toBeCloseTo(100 / 3);
-    expect(position.top).toBeCloseTo(82 / 300 * 100);
+describe('renderedCenterInContainer', () => {
+  it('uses the SVG target rectangle as the positioning source of truth', () => {
+    expect(
+      renderedCenterInContainer(
+        { left: 172.25, top: 91.5, width: 23.5, height: 23.5 },
+        { left: 30.25, top: 40.5 },
+      ),
+    ).toEqual({ left: 153.75, top: 62.75 });
   });
 
-  it('accounts for default node width', () => {
-    const position = nodeIconPosition({ x: 225, y: 50 }, canvas);
-    expect(position.left).toBe(50);
+  it('preserves fractional CSS pixels instead of rounding canvas percentages', () => {
+    expect(
+      renderedCenterInContainer(
+        { left: 401.125, top: 212.375, width: 17.25, height: 17.25 },
+        { left: 16.5, top: 8.25 },
+      ),
+    ).toEqual({ left: 393.25, top: 212.75 });
   });
 });
 

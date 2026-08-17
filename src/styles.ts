@@ -124,8 +124,8 @@ export const styles = css`
     font-family: var(--paper-font-body1_-_font-family, 'Roboto', sans-serif);
   }
 
-  /* Keep HA's web component outside SVG foreignObject. WebKit has long-standing
-     positioning/scaling bugs for HTML content inside a scaled SVG viewBox. */
+  /* Keep HA's web component outside SVG foreignObject. Its position is measured
+     from the rendered SVG icon circle so SVG layout remains the source of truth. */
   .node-icon-layer {
     position: absolute;
     inset: 0;
@@ -139,6 +139,7 @@ export const styles = css`
     width: 20px;
     height: 20px;
     transform: translate(-50%, -50%);
+    visibility: hidden;
     color: var(--primary-color);
     --mdc-icon-size: 20px;
   }

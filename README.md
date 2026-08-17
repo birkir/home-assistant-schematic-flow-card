@@ -167,9 +167,12 @@ or an object (`{ entity, label?, icon?, unit?, color? }`). Unit
 auto-detects from the entity's `unit_of_measurement` unless overridden.
 
 Node glyphs use Home Assistant's native `ha-icon` component in an HTML layer
-aligned over the SVG canvas. Keeping the web component outside SVG
-`foreignObject` elements prevents icon scaling and positioning drift in Safari
-and other WebKit-based browsers when the card is resized.
+over the SVG canvas. After layout, each glyph measures the rendered center of
+its matching SVG icon-background circle; a `ResizeObserver` repeats that
+measurement whenever the card changes size. The SVG node is therefore the
+single positioning source of truth—there are no duplicated percentages to
+drift under Safari/WebKit rounding—while arbitrary Home Assistant icons remain
+supported outside problematic SVG `foreignObject` elements.
 
 ### Color scales
 
