@@ -86,6 +86,17 @@ export function nodeBox(node: NodeConfig): { x: number; y: number; w: number; h:
   };
 }
 
+/** Return a rendered target's center in its containing element's CSS pixels. */
+export function renderedCenterInContainer(
+  target: Pick<DOMRectReadOnly, 'left' | 'top' | 'width' | 'height'>,
+  container: Pick<DOMRectReadOnly, 'left' | 'top'>,
+): { left: number; top: number } {
+  return {
+    left: target.left + target.width / 2 - container.left,
+    top: target.top + target.height / 2 - container.top,
+  };
+}
+
 export function anchorPoint(node: NodeConfig, anchor: Anchor): Point {
   const b = nodeBox(node);
   switch (anchor) {
@@ -362,21 +373,9 @@ function renderNode(
             tabindex="0"
             style=${tint ? `fill: color-mix(in srgb, ${tint} 15%, var(--card-background-color));` : ''} />
       <circle class="node__icon-bg"
+              data-node-icon-target=${id}
               cx=${cx} cy=${iconCy} r=${ICON_DIAMETER / 2}
               style=${tint ? `fill: ${tint};` : ''} />
-      ${node.icon
-        ? svg`
-          <foreignObject
-            x=${cx - ICON_DIAMETER / 2}
-            y=${iconCy - ICON_DIAMETER / 2}
-            width=${ICON_DIAMETER}
-            height=${ICON_DIAMETER}
-          >
-            <div xmlns="http://www.w3.org/1999/xhtml" class="node__icon-wrap">
-              <ha-icon icon=${node.icon}></ha-icon>
-            </div>
-          </foreignObject>`
-        : nothing}
       <text class="node__label"
             x=${cx}
             y=${titleY}
@@ -394,6 +393,22 @@ function renderNode(
       ${control ? renderNodeControl(control, cx, controlCy, hass, handlers) : nothing}
     </g>
   `;
+}
+
+/** Render HA icons in an ordinary HTML layer above the SVG diagram. */
+export function renderNodeIcons(config: SchematicFlowCardConfig): TemplateResult[] {
+  return Object.entries(config.nodes).flatMap(([id, node]) => {
+    if (!node.icon) return [];
+    const kind = node.kind ?? 'process';
+    return [html`
+      <ha-icon
+        class="node__icon-overlay node--${kind}"
+        data-node-icon-id=${id}
+        icon=${node.icon}
+        aria-hidden="true"
+      ></ha-icon>
+    `];
+  });
 }
 
 function expandNodeControl(input: NodeControlInput | undefined): NodeControl | null {

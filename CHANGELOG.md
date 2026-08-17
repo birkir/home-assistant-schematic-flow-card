@@ -6,6 +6,13 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Fixed
+
+- Keep node icons aligned in Safari and other WebKit browsers by anchoring each
+  HTML glyph to its SVG circle's measured post-layout center and repeating the
+  measurement through `ResizeObserver`, instead of duplicating SVG positions as
+  canvas percentages.
+
 ## [0.1.0] — initial release
 
 ### Added
