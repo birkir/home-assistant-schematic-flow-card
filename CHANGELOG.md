@@ -6,6 +6,11 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Added
+
+- `icon_only: true` nodes for compact, accessible `64 × 64` topology and
+  junction tiles without visible title, value, or control rows.
+
 ## [0.1.0] — initial release
 
 ### Added

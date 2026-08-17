@@ -118,6 +118,8 @@ export interface NodeConfig {
   width?: number;
   height?: number;
   label?: string;
+  /** Render a compact icon-only node; hides title, values, and control. */
+  icon_only?: boolean;
   kind?: NodeKind;
   icon?: string;
   /** Entity opened on click. Defaults to the first label's entity. */
