@@ -166,6 +166,11 @@ annotations — the config accepts either a bare string (`sensor.inlet_temp`)
 or an object (`{ entity, label?, icon?, unit?, color? }`). Unit
 auto-detects from the entity's `unit_of_measurement` unless overridden.
 
+Node glyphs use Home Assistant's native `ha-icon` component in an HTML layer
+aligned over the SVG canvas. Keeping the web component outside SVG
+`foreignObject` elements prevents icon scaling and positioning drift in Safari
+and other WebKit-based browsers when the card is resized.
+
 ### Color scales
 
 Three built-in presets: `temperature`, `electricity`, `flow`. For anything

@@ -106,30 +106,48 @@ export const styles = css`
     color: var(--primary-text-color);
   }
 
-  .diagram {
+  .diagram-wrap {
+    position: relative;
     width: 100%;
-    flex: 1;
+    flex: 0 0 auto;
     min-height: 0;
+    overflow: visible;
+  }
+
+  .diagram {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
     overflow: visible;
     font-family: var(--paper-font-body1_-_font-family, 'Roboto', sans-serif);
   }
 
-  /* <foreignObject> wrapper around HA's <ha-icon> inside a node tile. */
-  .node__icon-wrap {
-    width: 100%;
-    height: 100%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    color: var(--primary-color);
-    --mdc-icon-size: 22px;
+  /* Keep HA's web component outside SVG foreignObject. WebKit has long-standing
+     positioning/scaling bugs for HTML content inside a scaled SVG viewBox. */
+  .node-icon-layer {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    overflow: visible;
   }
 
-  .node--source .node__icon-wrap {
+  .node__icon-overlay {
+    position: absolute;
+    display: block;
+    width: 20px;
+    height: 20px;
+    transform: translate(-50%, -50%);
+    color: var(--primary-color);
+    --mdc-icon-size: 20px;
+  }
+
+  .node__icon-overlay.node--source {
     color: var(--warning-color, #ff9800);
   }
 
-  .node--sink .node__icon-wrap {
+  .node__icon-overlay.node--sink {
     color: var(--info-color, #039be5);
   }
 

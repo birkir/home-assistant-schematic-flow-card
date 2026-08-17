@@ -6,6 +6,11 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Fixed
+
+- Keep node icons aligned when responsive diagrams are rendered by Safari or
+  another WebKit-based browser.
+
 ## [0.1.0] — initial release
 
 ### Added

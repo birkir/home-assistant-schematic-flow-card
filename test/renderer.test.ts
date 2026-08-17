@@ -4,6 +4,7 @@ import {
   anchorPoint,
   autoAnchor,
   nodeBox,
+  nodeIconPosition,
   pipePolyline,
   pointAlongPolyline,
   polylineToPath,
@@ -20,6 +21,21 @@ describe('nodeBox', () => {
     expect(b.y).toBe(20);
     expect(b.w).toBeGreaterThan(0);
     expect(b.h).toBeGreaterThan(0);
+  });
+});
+
+describe('nodeIconPosition', () => {
+  const canvas = { width: 600, height: 300 };
+
+  it('matches the SVG icon background center in the HTML overlay', () => {
+    const position = nodeIconPosition({ x: 100, y: 50, width: 200 }, canvas);
+    expect(position.left).toBeCloseTo(100 / 3);
+    expect(position.top).toBeCloseTo(82 / 300 * 100);
+  });
+
+  it('accounts for default node width', () => {
+    const position = nodeIconPosition({ x: 225, y: 50 }, canvas);
+    expect(position.left).toBe(50);
   });
 });
 

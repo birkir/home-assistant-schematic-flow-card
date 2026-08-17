@@ -7,6 +7,7 @@ import type { HomeAssistant, SchematicFlowCardConfig } from './types.js';
 import {
   renderAnnotations,
   renderHeaderChips,
+  renderNodeIcons,
   renderNodes,
   renderPipes,
   type Handlers,
@@ -168,18 +169,21 @@ export class SchematicFlowCard extends LitElement {
         <div class="content">
           ${this._renderHeader(config)}
           ${renderHeaderChips(config.header_chips, hass, this._handlers)}
-          <svg
-            class="diagram"
-            viewBox="0 0 ${width} ${height}"
-            preserveAspectRatio="xMidYMid meet"
-            xmlns="http://www.w3.org/2000/svg"
-          >
-            ${svg`
-              ${renderPipes(config, hass, this._handlers)}
-              ${renderNodes(config, hass, this._handlers)}
-              ${renderAnnotations(config.annotations, hass)}
-            `}
-          </svg>
+          <div class="diagram-wrap" style="aspect-ratio: ${width} / ${height};">
+            <svg
+              class="diagram"
+              viewBox="0 0 ${width} ${height}"
+              preserveAspectRatio="xMidYMid meet"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              ${svg`
+                ${renderPipes(config, hass, this._handlers)}
+                ${renderNodes(config, hass, this._handlers)}
+                ${renderAnnotations(config.annotations, hass)}
+              `}
+            </svg>
+            <div class="node-icon-layer">${renderNodeIcons(config)}</div>
+          </div>
         </div>
       </ha-card>
     `;
