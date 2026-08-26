@@ -159,6 +159,29 @@ pipes:
         unit: L/min
 ```
 
+### Node tap actions
+
+Nodes open `primary_entity` (or their first displayed entity) in Home
+Assistant's more-info dialog by default. Set `tap_action` to navigate to a
+dashboard path, open a different entity, or disable the tile action. Inline
+controls continue to stop propagation and toggle independently.
+
+```yaml
+nodes:
+  circulation_pump:
+    x: 300
+    y: 220
+    label: Circulation Pump
+    icon: mdi:pump
+    primary_entity: sensor.circulation_pump_status
+    tap_action:
+      action: navigate
+      navigation_path: /systems/pumps
+```
+
+Supported actions are `navigate`, `more-info` (with an optional `entity`), and
+`none`.
+
 ### Entity display shorthand
 
 Everywhere an entity is rendered — node labels, pipe labels, header chips,

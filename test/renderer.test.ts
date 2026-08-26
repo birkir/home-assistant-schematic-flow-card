@@ -7,6 +7,7 @@ import {
   pipePolyline,
   pointAlongPolyline,
   polylineToPath,
+  resolveNodeTapAction,
 } from '../src/renderer.js';
 import type { NodeConfig, PipeConfig } from '../src/types.js';
 
@@ -20,6 +21,50 @@ describe('nodeBox', () => {
     expect(b.y).toBe(20);
     expect(b.w).toBeGreaterThan(0);
     expect(b.h).toBeGreaterThan(0);
+  });
+});
+
+describe('resolveNodeTapAction', () => {
+  it('preserves legacy more-info behavior when no tap action is configured', () => {
+    expect(
+      resolveNodeTapAction({
+        x: 0,
+        y: 0,
+        primary_entity: 'sensor.pump',
+      }),
+    ).toEqual({ action: 'more-info', entity: 'sensor.pump' });
+  });
+
+  it('lets navigation override the primary entity', () => {
+    expect(
+      resolveNodeTapAction({
+        x: 0,
+        y: 0,
+        primary_entity: 'sensor.pump',
+        tap_action: {
+          action: 'navigate',
+          navigation_path: ' /systems/wilo-pumps ',
+        },
+      }),
+    ).toEqual({ action: 'navigate', navigation_path: '/systems/wilo-pumps' });
+  });
+
+  it('supports an explicit more-info entity and disabling node taps', () => {
+    expect(
+      resolveNodeTapAction({
+        x: 0,
+        y: 0,
+        tap_action: { action: 'more-info', entity: 'sensor.other' },
+      }),
+    ).toEqual({ action: 'more-info', entity: 'sensor.other' });
+    expect(
+      resolveNodeTapAction({
+        x: 0,
+        y: 0,
+        primary_entity: 'sensor.pump',
+        tap_action: { action: 'none' },
+      }),
+    ).toBeNull();
   });
 });
 
