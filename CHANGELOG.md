@@ -6,6 +6,11 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Added
+
+- Optional node `tap_action` for dashboard navigation, an explicit more-info
+  entity, or disabling the tile action while preserving legacy click behavior.
+
 ## [0.1.0] — initial release
 
 ### Added

@@ -139,6 +139,7 @@ export class SchematicFlowCard extends LitElement {
 
   private _handlers: Handlers = {
     onMoreInfo: (entityId: string) => this._fireMoreInfo(entityId),
+    onNavigate: (path: string) => this._navigate(path),
     onToggle: (entityId: string) => {
       if (!this.hass) return;
       // Use the entity's own domain so switch/light/input_boolean/etc. all
@@ -155,6 +156,11 @@ export class SchematicFlowCard extends LitElement {
       detail: { entityId },
     });
     this.dispatchEvent(event);
+  }
+
+  private _navigate(path: string): void {
+    window.history.pushState(null, '', path);
+    window.dispatchEvent(new Event('location-changed'));
   }
 
   override render(): TemplateResult {

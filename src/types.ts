@@ -112,6 +112,12 @@ export interface NodeControl {
   label?: string;
 }
 
+/** Optional action performed when the node tile is tapped. */
+export type NodeTapAction =
+  | { action: 'more-info'; entity?: string }
+  | { action: 'navigate'; navigation_path: string }
+  | { action: 'none' };
+
 export interface NodeConfig {
   x: number;
   y: number;
@@ -122,6 +128,8 @@ export interface NodeConfig {
   icon?: string;
   /** Entity opened on click. Defaults to the first label's entity. */
   primary_entity?: string;
+  /** Override the default more-info click with navigation, another entity, or no action. */
+  tap_action?: NodeTapAction;
   /** Optional background tint driven by an entity. */
   color?: ColorBinding & { entity: string };
   /** Entity readings rendered inside the node tile. */

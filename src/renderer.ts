@@ -39,8 +39,13 @@ import type {
 
 export type Handlers = {
   onMoreInfo: (entityId: string) => void;
+  onNavigate: (path: string) => void;
   onToggle: (entityId: string) => void;
 };
+
+export type ResolvedNodeTapAction =
+  | { action: 'more-info'; entity: string }
+  | { action: 'navigate'; navigation_path: string };
 
 const NODE_DEFAULT_W = 150;
 /** Vertical rhythm constants used by both the fitter and the renderer. */
@@ -311,6 +316,30 @@ export function renderNodes(
   return Object.entries(config.nodes).map(([id, node]) => renderNode(id, node, hass, handlers));
 }
 
+/** Resolve an explicit node tap action, falling back to legacy more-info behavior. */
+export function resolveNodeTapAction(node: NodeConfig): ResolvedNodeTapAction | null {
+  const configured = node.tap_action;
+  if (configured?.action === 'none') return null;
+  if (configured?.action === 'navigate') {
+    const navigationPath = configured.navigation_path.trim();
+    return navigationPath
+      ? { action: 'navigate', navigation_path: navigationPath }
+      : null;
+  }
+
+  const controlEntity =
+    typeof node.control === 'string' ? node.control : node.control?.entity;
+  const fallbackEntity =
+    node.primary_entity ??
+    (node.labels && node.labels.length > 0
+      ? expandEntityDisplay(node.labels[0]!).entity
+      : controlEntity);
+  const entity = configured?.action === 'more-info'
+    ? configured.entity ?? fallbackEntity
+    : fallbackEntity;
+  return entity ? { action: 'more-info', entity } : null;
+}
+
 function renderNode(
   id: string,
   node: NodeConfig,
@@ -328,13 +357,12 @@ function renderNode(
 
   const control = expandNodeControl(node.control);
 
-  const primary =
-    node.primary_entity ??
-    (node.labels && node.labels.length > 0
-      ? expandEntityDisplay(node.labels[0]!).entity
-      : control?.entity);
-
-  const onTileClick = primary ? () => handlers.onMoreInfo(primary) : undefined;
+  const tapAction = resolveNodeTapAction(node);
+  const onTileClick = tapAction
+    ? tapAction.action === 'navigate'
+      ? () => handlers.onNavigate(tapAction.navigation_path)
+      : () => handlers.onMoreInfo(tapAction.entity)
+    : undefined;
 
   const labelLines = (node.labels ?? []).map((raw) => {
     const d = expandEntityDisplay(raw);
